@@ -1,6 +1,6 @@
 import { api } from '../api.js';
 import { CommandDetector } from '../detector.js';
-import { esc, toast } from '../util.js';
+import { esc, toast, biasWarning } from '../util.js';
 
 let det = null;
 export function cleanup() { det?.close(); det = null; }
@@ -11,7 +11,7 @@ export async function render(el) {
   const model = await api.model(active);
   const labels = model.labels;
   el.innerHTML = `<h1>Thử nghiệm</h1>
-    <p class="sub">Mô hình <b>${esc(active)}</b> chạy <b>ngay trong trình duyệt</b> bằng MediaPipe Audio Classifier (WebAssembly) — âm thanh không rời máy bạn.</p>
+    <p class="sub">Mô hình <b>${esc(active)}</b> chạy <b>ngay trong trình duyệt</b> bằng MediaPipe Audio Classifier (WebAssembly) — âm thanh không rời máy bạn.</p>${biasWarning(model)}
     <div class="grid g2" style="align-items:start">
       <div class="card">
         <div class="row"><h2 style="margin:0">🎙️ Nghe trực tiếp</h2><span class="spacer"></span><span class="muted" id="perf"></span></div>

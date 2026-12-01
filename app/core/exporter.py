@@ -6,6 +6,8 @@ import tensorflow as tf
 from mediapipe.tasks.metadata import metadata_schema_py_generated as _fb
 from mediapipe.tasks.python.metadata.metadata_writers import metadata_info, metadata_writer
 
+from .features import normalize_tf
+
 
 class _AudioInputMd(metadata_info.TensorMd):
     """Metadata cho đầu vào âm thanh (MediaPipe đọc tần số lấy mẫu + số kênh từ đây).
@@ -34,7 +36,7 @@ class _FullModel(tf.Module):
         self.serve = tf.function(self._serve, input_signature=[tf.TensorSpec([n], tf.float32, name="audio_clip")])
 
     def _serve(self, waveform):
-        _, emb, spec = self.yamnet(waveform)
+        _, emb, spec = self.yamnet(normalize_tf(waveform))
         x = spec[tf.newaxis] if self.feature == "logmel" else tf.reduce_mean(emb, axis=0, keepdims=True)
         return {"scores": self.head(x, training=False)}
 

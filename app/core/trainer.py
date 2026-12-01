@@ -230,7 +230,7 @@ def train(store: DatasetStore, registry: ModelRegistry, cfg, params, ctx: JobCon
         "metrics": {k: v for k, v in metrics.items() if k != "confusion"},
         "confusion": metrics.get("confusion"),
         "history": history,
-        "dataset": {"train": len(train_items), "train_with_augment": int(len(ytr)), "val": len(val_items), "split": split_mode, "counts": counts},
+        "dataset": {"real_counts": real_counts, "train": len(train_items), "train_with_augment": int(len(ytr)), "val": len(val_items), "split": split_mode, "counts": counts},
         "train_seconds": round(time.time() - t0, 1),
     }
     label_rows = [{"id": c, "name": labels[c]["name"], "kind": labels[c]["kind"]} for c in class_ids]

@@ -47,3 +47,7 @@ def test_end_to_end(client):
     assert r.status_code == 200, r.text
     dets = [d["top"]["label"] for d in r.json()["detections"]]
     assert dets == ["bat_dau", "dung_lai", "ket_thuc"], r.json()["detections"]
+
+    # âm lượng không được ảnh hưởng: cùng đoạn đó nhưng nhỏ đi 30 dB (giống micro thật)
+    r = client.post("/api/predict", files={"file": ("quiet.wav", to_wav_bytes(x * 10 ** (-30 / 20), sr), "audio/wav")}, data={"threshold": "0.5"})
+    assert [d["top"]["label"] for d in r.json()["detections"]] == ["bat_dau", "dung_lai", "ket_thuc"], r.json()["detections"]

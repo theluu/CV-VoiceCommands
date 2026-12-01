@@ -25,6 +25,18 @@ def load_yamnet(url: str):
         return _models[url]
 
 
+MAX_GAIN_FLOOR = 0.01   # biên độ đỉnh nhỏ nhất được khuếch đại (tối đa ×50 ≈ +34 dB)
+TARGET_PEAK = 0.5
+
+
+def normalize_tf(waveform):
+    """Chuẩn hoá âm lượng theo biên độ đỉnh (nằm TRONG mô hình xuất ra, nên trình duyệt / server / lúc train giống hệt nhau).
+    Nhờ vậy mô hình không thể dựa vào độ to nhỏ (micro thật thường nhỏ hơn giọng tổng hợp ~30 dB)."""
+    import tensorflow as tf
+    peak = tf.reduce_max(tf.abs(waveform))
+    return waveform * (TARGET_PEAK / tf.maximum(peak, MAX_GAIN_FLOOR))
+
+
 class YamnetEmbedder:
     dim = 1024
 
@@ -41,7 +53,7 @@ class YamnetEmbedder:
     def features(self, x: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """(embedding [1024], log-mel [khung, 64])."""
         import tensorflow as tf
-        _, emb, spec = self.model(tf.constant(x, tf.float32))
+        _, emb, spec = self.model(normalize_tf(tf.constant(x, tf.float32)))
         return tf.reduce_mean(emb, axis=0).numpy(), spec.numpy()
 
     def features_cached(self, x: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -49,7 +61,7 @@ class YamnetEmbedder:
         if not self.cache_dir:
             return self.features(x)
         key = hashlib.sha1(np.ascontiguousarray(x, np.float32).tobytes()).hexdigest()
-        p = self.cache_dir / f"{key}.npz"
+        p = self.cache_dir / f"{key}.n1.npz"     # n1: đặc trưng sau chuẩn hoá âm lượng
         if p.exists():
             d = np.load(p)
             return d["emb"], d["spec"]

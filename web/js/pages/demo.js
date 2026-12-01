@@ -1,6 +1,6 @@
 import { api } from '../api.js';
 import { CommandDetector } from '../detector.js';
-import { esc, toast } from '../util.js';
+import { esc, toast, biasWarning } from '../util.js';
 
 // Đồng hồ bấm giờ điều khiển bằng giọng nói: bắt đầu / dừng lại / tiếp tục / kết thúc.
 let det = null, raf = 0;
@@ -11,11 +11,12 @@ const fmt = (ms) => { const s = Math.floor(ms / 1000); return `${String(Math.flo
 export async function render(el) {
   const { active } = await api.models();
   if (!active) { el.innerHTML = '<h1>Demo</h1><div class="card"><p>Chưa có mô hình. <a href="#/train">Huấn luyện trước →</a></p></div>'; return; }
-  const { labels } = await api.model(active);
+  const model = await api.model(active);
+  const { labels } = model;
   const ACTIONS = { bat_dau: 'start', tiep_tuc: 'resume', dung_lai: 'pause', ket_thuc: 'stop' };
   const usable = labels.filter((l) => ACTIONS[l.id]);
   el.innerHTML = `<h1>⏱️ Đồng hồ bấm giờ bằng giọng nói</h1>
-    <p class="sub">Rảnh tay hoàn toàn: nói lệnh để điều khiển. Hợp cho tập thể dục, nấu ăn, thuyết trình…</p>
+    <p class="sub">Rảnh tay hoàn toàn: nói lệnh để điều khiển. Hợp cho tập thể dục, nấu ăn, thuyết trình…</p>${biasWarning(model)}
     <div class="card" style="padding:34px 18px">
       <div class="stopwatch" id="time">00:00.00</div>
       <div class="state" id="state">Bấm “Bật micro” rồi nói <b>“bắt đầu”</b></div>
