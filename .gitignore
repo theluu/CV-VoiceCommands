@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+# dữ liệu và mô hình sinh ra khi chạy
+data/
+models/
+.cache/

@@ -1,0 +1,10 @@
+[project]
+name = "voice-commands"
+version = "0.1.0"
+description = "Nhận lệnh giọng nói tiếng Việt tự huấn luyện: MediaPipe Audio Classifier + FastAPI"
+requires-python = ">=3.10,<3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: cần tải YAMNet và huấn luyện thật (chậm)"]
+filterwarnings = ["ignore::DeprecationWarning", "ignore:Using .httpx. with .starlette.testclient.:Warning"]

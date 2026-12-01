@@ -1,0 +1,15 @@
+# Chạy với Python 3.11 (TensorFlow 2.15 chưa hỗ trợ Python mới hơn)
+tensorflow==2.15.1
+tensorflow-hub==0.16.1
+mediapipe==0.10.21
+numpy<2
+scipy
+soundfile
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic-settings
+setuptools<70        # tensorflow-hub còn dùng pkg_resources
+# kiểm thử
+pytest
+httpx
